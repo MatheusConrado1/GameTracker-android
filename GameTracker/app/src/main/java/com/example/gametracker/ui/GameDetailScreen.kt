@@ -1,6 +1,8 @@
 package com.example.gametracker.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -14,9 +16,9 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.text.HtmlCompat
@@ -35,7 +38,9 @@ import coil.request.ImageRequest
 import com.example.gametracker.domain.model.Game
 import com.example.gametracker.domain.model.GameStatus
 import com.example.gametracker.domain.repository.GameRepository
+import com.example.gametracker.ui.components.AddPostDialog
 import com.example.gametracker.ui.components.EditGameDialog
+import com.example.gametracker.ui.components.TimelineItem
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
@@ -51,6 +56,7 @@ fun GameDetailScreen(
     val scope = rememberCoroutineScope()
 
     var showEditDialog by remember { mutableStateOf(false) }
+    var showAddPostDialog by remember { mutableStateOf(false) }
 
     var remoteGame by remember { mutableStateOf<Game?>(null) }
     LaunchedEffect(gameId) {
@@ -58,6 +64,8 @@ fun GameDetailScreen(
     }
 
     val localGame by repository.getGameByIdLocal(gameId).collectAsState(initial = null)
+    val gamePosts by repository.getGamePosts(gameId).collectAsState(initial = emptyList())
+
     val gameDisplay = localGame ?: remoteGame
     val isAddedToLibrary = localGame != null
 
@@ -210,12 +218,35 @@ fun GameDetailScreen(
                         HtmlCompat.fromHtml(rawDescription, HtmlCompat.FROM_HTML_MODE_COMPACT).toString()
                     }
 
-                    Text(
-                        text = formattedDescription,
-                        style = MaterialTheme.typography.bodyMedium,
-                        lineHeight = 24.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                    )
+                    var isDescriptionExpanded by remember(isAddedToLibrary) { mutableStateOf(!isAddedToLibrary) }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateContentSize()
+                    ) {
+                        Text(
+                            text = formattedDescription,
+                            style = MaterialTheme.typography.bodyMedium,
+                            lineHeight = 24.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            maxLines = if (isDescriptionExpanded) Int.MAX_VALUE else 4,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        if (isAddedToLibrary) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = if (isDescriptionExpanded) "Ler menos" else "Ler mais...",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clickable { isDescriptionExpanded = !isDescriptionExpanded }
+                                    .padding(vertical = 4.dp)
+                            )
+                        }
+                    }
 
                     Spacer(Modifier.height(24.dp))
                     if (isAddedToLibrary && !currentGame.notes.isNullOrEmpty()) {
@@ -259,15 +290,66 @@ fun GameDetailScreen(
                         Text(if (isAddedToLibrary) "Avaliar / Editar" else "Adicionar à Minha Lista")
                     }
 
-                    if (isAddedToLibrary && currentGame.addedAt > 0) {
-                        val date = Date(currentGame.addedAt)
-                        val format = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                        Text(
-                            text = "Adicionado em: ${format.format(date)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    if (isAddedToLibrary) {
+                        if (currentGame.addedAt > 0) {
+                            val date = Date(currentGame.addedAt)
+                            val format = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                            Text(
+                                text = "Adicionado em: ${format.format(date)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        HorizontalDivider(Modifier.padding(vertical = 24.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Sua Jornada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            TextButton(onClick = { showAddPostDialog = true }) {
+                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Nova Memória")
+                            }
+                        }
+
+                        Spacer(Modifier.height(16.dp))
+
+                        if (gamePosts.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                                    .padding(24.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(Icons.Default.Face, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(48.dp))
+                                    Spacer(Modifier.height(8.dp))
+                                    Text("Nenhuma memória ainda.", color = Color.Gray)
+                                    Text("Tire prints e salve seu progresso!", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                }
+                            }
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                gamePosts.forEach { post ->
+                                    TimelineItem(
+                                        post = post,
+                                        onDelete = {
+                                            scope.launch {
+                                                repository.deleteGamePost(post)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(64.dp))
                     }
                 }
             }
@@ -291,6 +373,22 @@ fun GameDetailScreen(
                         notes = newNotes
                     )
                     showEditDialog = false
+                }
+            }
+        )
+    }
+
+    if (showAddPostDialog && gameDisplay != null) {
+        AddPostDialog(
+            onDismiss = { showAddPostDialog = false },
+            onSave = { uri, caption ->
+                scope.launch {
+                    repository.addGamePost(
+                        gameId = gameDisplay.id,
+                        imageUri = uri.toString(),
+                        caption = caption
+                    )
+                    showAddPostDialog = false
                 }
             }
         )
