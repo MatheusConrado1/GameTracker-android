@@ -29,9 +29,21 @@ class ConcreteGameRepository(
     private val apiKey: String = "b9e45507eea746a9a1f6291707df5c8c"
 ) : GameRepository {
 
-    override suspend fun searchRemoteGames(query: String): Result<List<Game>> {
+    // API
+    override suspend fun searchRemoteGames(
+        query: String?,
+        genres: String?,
+        platforms: String?,
+        page: Int
+    ): Result<List<Game>> {
         return try {
-            val response = api.searchGames(apiKey, query)
+            val response = api.searchGames(
+                apiKey = apiKey,
+                query = query,
+                genres = genres,
+                platforms = platforms,
+                page = page
+            )
             val games = response.results.map { it.toDomain() }
             Result.success(games)
         } catch (e: Exception) {
