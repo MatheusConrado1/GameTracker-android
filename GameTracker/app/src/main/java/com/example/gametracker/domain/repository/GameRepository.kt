@@ -1,6 +1,7 @@
 package com.example.gametracker.domain.repository
 
 import com.example.gametracker.domain.model.Game
+import com.example.gametracker.domain.model.GamePost
 import com.example.gametracker.domain.model.GameStatus
 import kotlinx.coroutines.flow.Flow
 
@@ -39,4 +40,13 @@ interface GameRepository {
 
     // Remove do backlog
     suspend fun deleteGame(gameId: Long)
+
+    // Pega os posts em ordem
+    fun getGamePosts(gameId: Long): Flow<List<GamePost>>
+
+    // Cria um novo post
+    suspend fun addGamePost(gameId: Long, imageUri: String, caption: String)
+
+    // Apaga um dos posts
+    suspend fun deleteGamePost(post: GamePost)
 }

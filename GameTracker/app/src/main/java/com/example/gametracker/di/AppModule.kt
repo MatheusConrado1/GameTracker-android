@@ -21,11 +21,14 @@ val appModule = module {
             androidContext(),
             GameDatabase::class.java,
             "game_tracker.db"
-        ).build()
+        )
+            .fallbackToDestructiveMigration()
+            .build()
     }
 
-    // DAO
+    // DAO (Games)
     single { get<GameDatabase>().gameDao() }
+    single { get<GameDatabase>().gamePostDao() }
 
     // Retrofit
     single {
@@ -43,7 +46,9 @@ val appModule = module {
         ConcreteGameRepository(
             api = get(),
             dao = get(),
-            apiKey = "b9e45507eea746a9a1f6291707df5c8c" // BuildConfig dps
+            postDao = get(),
+            context = androidContext(),
+            apiKey = "b9e45507eea746a9a1f6291707df5c8c"
         )
     }
 
