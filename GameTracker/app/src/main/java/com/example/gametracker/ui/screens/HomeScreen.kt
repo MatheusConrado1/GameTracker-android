@@ -1,21 +1,32 @@
-package com.example.gametracker.ui
+package com.example.gametracker.ui.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import org.koin.androidx.compose.koinViewModel
-import com.example.gametracker.ui.components.*
+import com.example.gametracker.ui.components.BaseGameListScreen
+import com.example.gametracker.ui.components.FilterSectionModel
+import com.example.gametracker.ui.components.GameFilterDialog
+import com.example.gametracker.ui.components.GameItemCard
 import com.example.gametracker.ui.viewmodel.HomeViewModel
 import com.example.gametracker.utils.GameFilterMaps
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeScreen(
@@ -35,8 +46,11 @@ fun HomeScreen(
         headerContent = { },
         content = {
             if (games.isEmpty() && !isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhum jogo encontrado.", color = Color.Gray)
+                Box(
+                    modifier = Modifier.Companion.fillMaxSize(),
+                    contentAlignment = Alignment.Companion.Center
+                ) {
+                    Text("Nenhum jogo encontrado.", color = Color.Companion.Gray)
                 }
             }
 
@@ -50,14 +64,17 @@ fun HomeScreen(
                         }
                     }
 
-                    Box(Modifier.clickable { onGameClick(game.id) }) {
+                    Box(Modifier.Companion.clickable { onGameClick(game.id) }) {
                         GameItemCard(game = game, showStatus = false)
                     }
                 }
 
                 if (isLoading && games.isNotEmpty()) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.Companion.fillMaxWidth().padding(16.dp),
+                            contentAlignment = Alignment.Companion.Center
+                        ) {
                             CircularProgressIndicator()
                         }
                     }
@@ -65,7 +82,10 @@ fun HomeScreen(
             }
 
             if (isLoading && games.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.Companion.fillMaxSize(),
+                    contentAlignment = Alignment.Companion.Center
+                ) {
                     CircularProgressIndicator()
                 }
             }
@@ -85,7 +105,8 @@ fun HomeScreen(
                     viewModel.selectedGenres.toList()
                 ) { clickedGenre ->
                     val current = viewModel.selectedGenres
-                    val newSet = if (clickedGenre in current) current - clickedGenre else current + clickedGenre
+                    val newSet =
+                        if (clickedGenre in current) current - clickedGenre else current + clickedGenre
                     viewModel.onFiltersChanged(newSet, viewModel.selectedPlatforms)
                 },
 
@@ -95,7 +116,8 @@ fun HomeScreen(
                     viewModel.selectedPlatforms.toList()
                 ) { clickedPlatform ->
                     val current = viewModel.selectedPlatforms
-                    val newSet = if (clickedPlatform in current) current - clickedPlatform else current + clickedPlatform
+                    val newSet =
+                        if (clickedPlatform in current) current - clickedPlatform else current + clickedPlatform
                     viewModel.onFiltersChanged(viewModel.selectedGenres, newSet)
                 }
             )
