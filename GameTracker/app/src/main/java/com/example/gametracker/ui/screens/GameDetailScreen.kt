@@ -1,9 +1,19 @@
-package com.example.gametracker.ui
+package com.example.gametracker.ui.screens
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -11,19 +21,46 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Face
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -44,7 +81,8 @@ import com.example.gametracker.ui.components.TimelineItem
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,13 +114,17 @@ fun GameDetailScreen(
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
-                        modifier = Modifier
-                            .background(Color.Black.copy(alpha = 0.4f), CircleShape)
+                        modifier = Modifier.Companion
+                            .background(Color.Companion.Black.copy(alpha = 0.4f), CircleShape)
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = Color.White)
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = "Voltar",
+                            tint = Color.Companion.White
+                        )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Companion.Transparent)
             )
         }
     ) { paddingValues ->
@@ -90,11 +132,11 @@ fun GameDetailScreen(
             val currentGame = gameDisplay!!
 
             Column(
-                modifier = Modifier
+                modifier = Modifier.Companion
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
-                Box(modifier = Modifier.height(300.dp).fillMaxWidth()) {
+                Box(modifier = Modifier.Companion.height(300.dp).fillMaxWidth()) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
                             .data(currentGame.coverUrl)
@@ -102,49 +144,52 @@ fun GameDetailScreen(
                             .addHeader("User-Agent", "Mozilla/5.0")
                             .build(),
                         contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        contentScale = ContentScale.Companion.Crop,
+                        modifier = Modifier.Companion.fillMaxSize()
                     )
                     Box(
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .fillMaxSize()
                             .background(
-                                androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Companion.Transparent,
+                                        Color.Companion.Black.copy(alpha = 0.8f)
+                                    ),
                                     startY = 300f
                                 )
                             )
                     )
                     Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
+                        modifier = Modifier.Companion
+                            .align(Alignment.Companion.BottomStart)
                             .padding(16.dp)
                     ) {
                         Text(
                             text = currentGame.title,
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            fontWeight = FontWeight.Companion.Bold,
+                            color = Color.Companion.White
                         )
                         Text(
                             text = currentGame.releaseDate ?: "Data desconhecida",
-                            color = Color.White.copy(alpha = 0.8f)
+                            color = Color.Companion.White.copy(alpha = 0.8f)
                         )
                     }
                 }
 
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.Companion.padding(16.dp)) {
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.Companion.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.Companion.CenterVertically
                     ) {
                         if (isAddedToLibrary) {
-                            val statusColor = when(currentGame.status) {
+                            val statusColor = when (currentGame.status) {
                                 GameStatus.PLAYING -> MaterialTheme.colorScheme.primary
                                 GameStatus.COMPLETED -> Color(0xFF4CAF50)
-                                GameStatus.DROPPED -> Color.Red
+                                GameStatus.DROPPED -> Color.Companion.Red
                                 else -> MaterialTheme.colorScheme.secondary
                             }
 
@@ -154,10 +199,18 @@ fun GameDetailScreen(
                                     onClick = { showStatusMenu = true },
                                     label = { Text(currentGame.status.name) },
                                     leadingIcon = {
-                                        Icon(Icons.Default.Info, contentDescription = null, tint = statusColor)
+                                        Icon(
+                                            Icons.Default.Info,
+                                            contentDescription = null,
+                                            tint = statusColor
+                                        )
                                     },
                                     trailingIcon = {
-                                        Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = statusColor)
+                                        Icon(
+                                            Icons.Default.ArrowDropDown,
+                                            contentDescription = null,
+                                            tint = statusColor
+                                        )
                                     }
                                 )
                                 DropdownMenu(
@@ -169,7 +222,10 @@ fun GameDetailScreen(
                                             text = { Text(statusOption.name) },
                                             onClick = {
                                                 scope.launch {
-                                                    repository.updateGameStatus(currentGame.id, statusOption)
+                                                    repository.updateGameStatus(
+                                                        currentGame.id,
+                                                        statusOption
+                                                    )
                                                     showStatusMenu = false
                                                 }
                                             }
@@ -178,7 +234,11 @@ fun GameDetailScreen(
                                 }
                             }
                         } else {
-                            Text("Não está na sua lista", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                            Text(
+                                "Não está na sua lista",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Companion.Gray
+                            )
                         }
 
                         if (currentGame.metacritic != null) {
@@ -186,42 +246,70 @@ fun GameDetailScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(16.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        InfoItem(Icons.Default.DateRange, "${currentGame.averagePlaytime ?: "?"} h", "Tempo")
-                        InfoItem(Icons.Default.Star, "${currentGame.userRating ?: "-"} / 5", "Sua Nota")
-                        InfoItem(Icons.Default.DateRange, currentGame.releaseDate?.take(4) ?: "N/A", "Ano")
+                    Spacer(Modifier.Companion.height(16.dp))
+                    Row(
+                        Modifier.Companion.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        InfoItem(
+                            Icons.Default.DateRange,
+                            "${currentGame.averagePlaytime ?: "?"} h",
+                            "Tempo"
+                        )
+                        InfoItem(
+                            Icons.Default.Star,
+                            "${currentGame.userRating ?: "-"} / 5",
+                            "Sua Nota"
+                        )
+                        InfoItem(
+                            Icons.Default.DateRange,
+                            currentGame.releaseDate?.take(4) ?: "N/A",
+                            "Ano"
+                        )
                     }
 
-                    HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                    Text("Gêneros", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    HorizontalDivider(Modifier.Companion.padding(vertical = 16.dp))
+                    Text(
+                        "Gêneros",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Companion.Bold
+                    )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(currentGame.genres) { genre ->
                             SuggestionChip(onClick = {}, label = { Text(genre) })
                         }
                     }
 
-                    Spacer(Modifier.height(8.dp))
-                    Text("Plataformas", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.Companion.height(8.dp))
+                    Text(
+                        "Plataformas",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Companion.Bold
+                    )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(currentGame.platforms) { platform ->
                             FilterChip(selected = true, onClick = {}, label = { Text(platform) })
                         }
                     }
 
-                    HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                    Text("Sobre o Jogo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(Modifier.Companion.padding(vertical = 16.dp))
+                    Text(
+                        "Sobre o Jogo",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Companion.Bold
+                    )
+                    Spacer(Modifier.Companion.height(8.dp))
 
                     val rawDescription = currentGame.description ?: "Sem descrição disponível."
                     val formattedDescription = remember(rawDescription) {
-                        HtmlCompat.fromHtml(rawDescription, HtmlCompat.FROM_HTML_MODE_COMPACT).toString()
+                        HtmlCompat.fromHtml(rawDescription, HtmlCompat.FROM_HTML_MODE_COMPACT)
+                            .toString()
                     }
 
                     var isDescriptionExpanded by remember(isAddedToLibrary) { mutableStateOf(!isAddedToLibrary) }
 
                     Column(
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .fillMaxWidth()
                             .animateContentSize()
                     ) {
@@ -231,40 +319,44 @@ fun GameDetailScreen(
                             lineHeight = 24.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                             maxLines = if (isDescriptionExpanded) Int.MAX_VALUE else 4,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Companion.Ellipsis
                         )
 
                         if (isAddedToLibrary) {
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.Companion.height(4.dp))
                             Text(
                                 text = if (isDescriptionExpanded) "Ler menos" else "Ler mais...",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
+                                fontWeight = FontWeight.Companion.Bold,
+                                modifier = Modifier.Companion
                                     .clickable { isDescriptionExpanded = !isDescriptionExpanded }
                                     .padding(vertical = 4.dp)
                             )
                         }
                     }
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.Companion.height(24.dp))
                     if (isAddedToLibrary && !currentGame.notes.isNullOrEmpty()) {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.Companion.fillMaxWidth()
                         ) {
-                            Column(Modifier.padding(16.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Suas Anotações", fontWeight = FontWeight.Bold)
+                            Column(Modifier.Companion.padding(16.dp)) {
+                                Row(verticalAlignment = Alignment.Companion.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.Edit,
+                                        contentDescription = null,
+                                        modifier = Modifier.Companion.size(16.dp)
+                                    )
+                                    Spacer(Modifier.Companion.width(8.dp))
+                                    Text("Suas Anotações", fontWeight = FontWeight.Companion.Bold)
                                 }
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.Companion.height(8.dp))
                                 Text(currentGame.notes, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.Companion.height(24.dp))
                     }
 
                     Button(
@@ -277,7 +369,7 @@ fun GameDetailScreen(
                                 }
                             }
                         },
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                        modifier = Modifier.Companion.fillMaxWidth().height(50.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isAddedToLibrary) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                         )
@@ -286,7 +378,7 @@ fun GameDetailScreen(
                             if (isAddedToLibrary) Icons.Default.Edit else Icons.Default.Add,
                             contentDescription = null
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.Companion.width(8.dp))
                         Text(if (isAddedToLibrary) "Avaliar / Editar" else "Adicionar à Minha Lista")
                     }
 
@@ -297,42 +389,63 @@ fun GameDetailScreen(
                             Text(
                                 text = "Adicionado em: ${format.format(date)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
+                                modifier = Modifier.Companion.align(Alignment.Companion.CenterHorizontally)
+                                    .padding(top = 8.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
-                        HorizontalDivider(Modifier.padding(vertical = 24.dp))
+                        HorizontalDivider(Modifier.Companion.padding(vertical = 24.dp))
 
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.Companion.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.Companion.CenterVertically
                         ) {
-                            Text("Sua Jornada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(
+                                "Sua Jornada",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Companion.Bold
+                            )
                             TextButton(onClick = { showAddPostDialog = true }) {
-                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.Companion.size(16.dp)
+                                )
+                                Spacer(Modifier.Companion.width(4.dp))
                                 Text("Nova Memória")
                             }
                         }
 
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.Companion.height(16.dp))
 
                         if (gamePosts.isEmpty()) {
                             Box(
-                                modifier = Modifier
+                                modifier = Modifier.Companion
                                     .fillMaxWidth()
                                     .padding(16.dp)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                                    .background(
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                                        RoundedCornerShape(12.dp)
+                                    )
                                     .padding(24.dp),
-                                contentAlignment = Alignment.Center
+                                contentAlignment = Alignment.Companion.Center
                             ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(Icons.Default.Face, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(48.dp))
-                                    Spacer(Modifier.height(8.dp))
-                                    Text("Nenhuma memória ainda.", color = Color.Gray)
-                                    Text("Tire prints e salve seu progresso!", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                Column(horizontalAlignment = Alignment.Companion.CenterHorizontally) {
+                                    Icon(
+                                        Icons.Default.Face,
+                                        contentDescription = null,
+                                        tint = Color.Companion.Gray,
+                                        modifier = Modifier.Companion.size(48.dp)
+                                    )
+                                    Spacer(Modifier.Companion.height(8.dp))
+                                    Text("Nenhuma memória ainda.", color = Color.Companion.Gray)
+                                    Text(
+                                        "Tire prints e salve seu progresso!",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.Companion.Gray
+                                    )
                                 }
                             }
                         } else {
@@ -349,12 +462,12 @@ fun GameDetailScreen(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(64.dp))
+                        Spacer(Modifier.Companion.height(64.dp))
                     }
                 }
             }
         } else {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.Companion.fillMaxSize(), contentAlignment = Alignment.Companion.Center) {
                 CircularProgressIndicator()
             }
         }
@@ -397,11 +510,19 @@ fun GameDetailScreen(
 
 @Composable
 fun InfoItem(icon: ImageVector, value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(horizontalAlignment = Alignment.Companion.CenterHorizontally) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(4.dp))
-        Text(value, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.Companion.height(4.dp))
+        Text(
+            value,
+            fontWeight = FontWeight.Companion.Bold,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -415,14 +536,14 @@ fun MetacriticBadge(score: Int) {
 
     Surface(
         color = color,
-        shape = RoundedCornerShape(4.dp),
-        modifier = Modifier.size(width = 32.dp, height = 32.dp)
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+        modifier = Modifier.Companion.size(width = 32.dp, height = 32.dp)
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(contentAlignment = Alignment.Companion.Center) {
             Text(
                 text = score.toString(),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
+                color = Color.Companion.White,
+                fontWeight = FontWeight.Companion.Bold,
                 style = MaterialTheme.typography.labelMedium
             )
         }

@@ -5,7 +5,8 @@ import com.example.gametracker.data.api.RawgApi
 import com.example.gametracker.data.local.GameDatabase
 import com.example.gametracker.data.repository.ConcreteGameRepository
 import com.example.gametracker.domain.repository.GameRepository
-import com.example.gametracker.ui.LibraryViewModel
+import com.example.gametracker.ui.viewmodel.LibraryViewModel
+import com.example.gametracker.ui.viewmodel.DiscoveryViewModel
 import com.example.gametracker.ui.viewmodel.HomeViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -58,5 +59,9 @@ val appModule = module {
 
     viewModel {
         HomeViewModel(repository = get())
+    }
+
+    viewModel {
+        DiscoveryViewModel(repository = get())
     }
 }

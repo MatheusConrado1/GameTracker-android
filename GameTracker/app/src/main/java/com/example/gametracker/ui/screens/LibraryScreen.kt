@@ -1,18 +1,32 @@
-package com.example.gametracker.ui
+package com.example.gametracker.ui.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.koin.androidx.compose.koinViewModel
 import com.example.gametracker.domain.model.GameStatus
-import com.example.gametracker.ui.components.*
+import com.example.gametracker.ui.components.BaseGameListScreen
+import com.example.gametracker.ui.components.FilterSectionModel
+import com.example.gametracker.ui.components.GameFilterDialog
+import com.example.gametracker.ui.components.GameItemCard
+import com.example.gametracker.ui.viewmodel.LibraryViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun LibraryScreen(
@@ -71,14 +85,17 @@ fun LibraryScreen(
 
         content = {
             if (finalGames.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.Companion.fillMaxSize(),
+                    contentAlignment = Alignment.Companion.Center
+                ) {
                     Text("Nenhum jogo encontrado nesta lista.")
                 }
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(finalGames) { game ->
-                        Box(modifier = Modifier.clickable { onGameClick(game.id) }) {
-                            GameItemCard(game=game, showStatus = true)
+                        Box(modifier = Modifier.Companion.clickable { onGameClick(game.id) }) {
+                            GameItemCard(game = game, showStatus = true)
                         }
                     }
                 }

@@ -1,4 +1,4 @@
-package com.example.gametracker.ui
+package com.example.gametracker.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,7 +28,7 @@ class LibraryViewModel(
             filtered = filtered.filter { it.status == status }
         }
         filtered
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.stateIn(viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), emptyList())
 
     fun onSearchTextChange(text: String) { _searchText.value = text }
     fun onTabSelected(status: GameStatus?) { _selectedStatus.value = status }
