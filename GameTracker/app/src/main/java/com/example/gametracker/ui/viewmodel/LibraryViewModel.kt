@@ -36,4 +36,10 @@ class LibraryViewModel(
     fun addGame(game: Game) {
         viewModelScope.launch { repository.saveGameToLibrary(game) }
     }
+
+    fun deleteGame(game: Game) {
+        viewModelScope.launch {
+            repository.deleteGame(game.id)
+        }
+    }
 }
