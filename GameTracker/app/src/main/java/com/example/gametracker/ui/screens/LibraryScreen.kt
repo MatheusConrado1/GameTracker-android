@@ -86,16 +86,22 @@ fun LibraryScreen(
         content = {
             if (finalGames.isEmpty()) {
                 Box(
-                    modifier = Modifier.Companion.fillMaxSize(),
-                    contentAlignment = Alignment.Companion.Center
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text("Nenhum jogo encontrado nesta lista.")
                 }
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(finalGames) { game ->
-                        Box(modifier = Modifier.Companion.clickable { onGameClick(game.id) }) {
-                            GameItemCard(game = game, showStatus = true)
+                        Box(modifier = Modifier.clickable { onGameClick(game.id) }) {
+                            GameItemCard(
+                                game = game,
+                                showStatus = true,
+                                onDeleteClick = {
+                                    viewModel.deleteGame(game)
+                                }
+                            )
                         }
                     }
                 }
